@@ -3,11 +3,15 @@
   "entryUrls": ["/", "/admin"],
   "timeBudgetMinutes": 5,
   "report": { "embedImages": true },
+  "index": {
+    "projectRoot": "../../../" 
+  },
   "planner": {
     "useLLM": true,
     "provider": "openai",
-    "model": "gpt-4o-mini",
+    "model": "gpt-4o",
     "temperature": 0.1,
     "maxSteps": 40
-  }
+  },
+  "goals": []
 } 

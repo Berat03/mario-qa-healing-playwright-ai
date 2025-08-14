@@ -410,10 +410,21 @@ export async function act(page, step) {
 	}
 }
 
-export async function screenshot(page, outDir, tag) {
+export async function screenshot(page, outDir, tag, extraMeta = undefined) {
 	const file = path.join(outDir, `${tag}.png`);
 	await fs.mkdirp(outDir);
 	await page.screenshot({ path: file, fullPage: true });
+	try {
+		const meta = {
+			file,
+			tag,
+			timestamp: Date.now(),
+			url: page.url(),
+			title: await page.title(),
+			meta: extraMeta || null
+		};
+		await fs.writeJson(path.join(outDir, `${tag}.json`), meta, { spaces: 2 });
+	} catch {}
 	console.log(`[QA] saved screenshot: ${file}`);
 	return file;
 }

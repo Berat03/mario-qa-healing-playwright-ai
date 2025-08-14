@@ -23,6 +23,7 @@ function scoreCandidate(candidate, targetText = '', hints = {}) {
 		score += overlap * 3;
 	}
 	if (candidate.role === 'button' || candidate.tag === 'button') score += 8;
+	if (candidate.role === 'menuitem') score += 7;
 	if (candidate.visible) score += 6;
 	if (!candidate.disabled) score += 4;
 	if (candidate.inDialog) score += 3;
@@ -50,7 +51,7 @@ export async function clickIntent(page, { targetText = '', scope = null, hints =
 			const rect = el.getBoundingClientRect();
 			return cs.visibility !== 'hidden' && cs.display !== 'none' && rect.width > 0 && rect.height > 0;
 		}
-		const nodes = Array.from(document.querySelectorAll('button, a, [role="button"], [role="link"], [tabindex]'));
+		const nodes = Array.from(document.querySelectorAll('button, a, [role="button"], [role="link"], [role="menuitem"], [tabindex]'));
 		return nodes.map(n => {
 			const tag = n.tagName.toLowerCase();
 			const id = n.id || undefined;

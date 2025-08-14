@@ -1,12 +1,13 @@
 import OpenAI from 'openai';
 import { probeDom, act, screenshot } from './tools.js';
-import { getDemoAppDiff, getDemoAppHints } from '../util/diff.js';
+import { getRepoDiffSummary, getCodebaseHints } from '../util/indexer.js';
 
 const SYSTEM_PROMPT = `You are an autonomous QA planner for a web app.
 Reach the goal’s success signals using minimal reliable steps.
-Prefer selectors by role/name, by label, placeholder, or exact text. Avoid brittle CSS when possible.
+Prefer selectors by role/name, by label, placeholder, test selectors, or exact text. Avoid brittle CSS when possible.
+Leverage provided codebase hints (routes, placeholders, common selectors, known button/link texts) and repo diffs to prioritize changed areas.
 After each action, probe the DOM and decide the next step.
-If an element is missing, try semantically similar text or fallback selectors (placeholder/name/class). Stop when success signals are met.
+If an element is missing, try semantically similar text or fallback selectors (placeholder/name/class/test ids). Stop when success signals are met.
 Keep steps <= maxSteps. Only return tool calls.`;
 
 export class GPTPlanner {
@@ -25,30 +26,30 @@ export class GPTPlanner {
 		await act(page, { act: 'navigate', to: `${this.config.baseUrl}/` });
 		artifacts.push(await screenshot(page, outDir, this._tag(0, 'navigate')));
 
-		// Provide initial DOM context without requiring a tool_call
-		try {
-			const initialDom = await probeDom(page);
-			messages.push({ role: 'user', content: JSON.stringify({ domPreview: initialDom.slice(0, 40) }) });
-		} catch {}
-
-		let turn = 1;
 		let messages = [
 			{ role: 'system', content: SYSTEM_PROMPT },
 			{ role: 'user', content: JSON.stringify({ goal, maxSteps }) }
 		];
 
-		// Feed a concise diff summary of the demo app changes, if available, to help generalize decisions
+		// Provide initial DOM context and generic codebase hints/diff
 		try {
-			const diff = getDemoAppDiff(process.cwd());
-			if (diff) messages.push({ role: 'user', content: JSON.stringify({ hint: 'demo-app-diff', diff: diff.slice(0, 4000) }) });
-			const hints = getDemoAppHints(process.cwd());
-			if (hints) messages.push({ role: 'user', content: JSON.stringify({ hint: 'demo-app-hints', ...hints }) });
+			const initialDom = await probeDom(page);
+			messages.push({ role: 'user', content: JSON.stringify({ domPreview: initialDom.slice(0, 40) }) });
+		} catch {}
+		try {
+			const diff = getRepoDiffSummary(process.cwd());
+			if (diff) messages.push({ role: 'user', content: JSON.stringify({ hint: 'repo-diff-summary', diff: String(diff).slice(0, 4000) }) });
+			const hints = await getCodebaseHints(process.cwd(), { projectRoot: this.config.index?.projectRoot });
+			if (hints) messages.push({ role: 'user', content: JSON.stringify({ hint: 'codebase-hints', ...hints }) });
+			// nudge: include instruction to include hints in clickIntent calls
+			messages.push({ role: 'system', content: 'When using act(clickIntent), include relevant { hints: { classNames, buttonTexts } } derived from codebase-hints to improve targeting.' });
 		} catch {}
 
+		let turn = 1;
 		while (turn <= maxSteps) {
 			const toolsDef = [
 				{ type: 'function', function: { name: 'probeDom', description: 'Probe the DOM for interactive elements', parameters: { type: 'object', properties: {}, additionalProperties: false } } },
-				{ type: 'function', function: { name: 'act', description: 'Perform an action', parameters: { type: 'object', properties: { act: { type: 'string' }, to: { type: 'string' }, role: { type: 'string' }, name: { type: 'string' }, text: { type: 'string' }, label: { type: 'string' }, value: {}, ms: { type: 'number' }, selector: { type: 'string' }, placeholder: { type: 'string' }, class: { type: 'string' }, n: { type: 'number' }, option: { type: 'string' }, scope: { type: 'string' } }, required: ['act'] } } },
+				{ type: 'function', function: { name: 'act', description: 'Perform an action', parameters: { type: 'object', properties: { act: { type: 'string' }, to: { type: 'string' }, role: { type: 'string' }, name: { type: 'string' }, text: { type: 'string' }, label: { type: 'string' }, value: {}, ms: { type: 'number' }, selector: { type: 'string' }, placeholder: { type: 'string' }, class: { type: 'string' }, n: { type: 'number' }, option: { type: 'string' }, scope: { type: 'string' }, hints: { type: 'object' } }, required: ['act'] } } },
 				{ type: 'function', function: { name: 'screenshot', description: 'Take a screenshot for context', parameters: { type: 'object', properties: {}, additionalProperties: false } } }
 			];
 
