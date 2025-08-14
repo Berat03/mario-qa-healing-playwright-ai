@@ -2,6 +2,7 @@ import fs from 'fs-extra';
 import path from 'node:path';
 import { healClickByText } from './healer.js';
 import { waitForIdle } from '../util/wait-for-idle.js';
+import { clickIntent } from './intent.js';
 
 export async function probeDom(page) {
 	const elements = await page.evaluate(() => {
@@ -14,22 +15,81 @@ export async function probeDom(page) {
 			if (el.closest('label')) return el.closest('label').textContent.trim();
 			return null;
 		}
-		const nodes = Array.from(document.querySelectorAll('button, input, select, textarea, a, [role="button"], [tabindex]'));
-		return nodes.map(n => ({
-			role: n.getAttribute('role') || (n.tagName.toLowerCase() === 'a' ? 'link' : undefined) || undefined,
-			name: n.textContent && n.textContent.trim() ? n.textContent.trim() : undefined,
-			label: labelFor(n),
-			text: n.textContent && n.textContent.trim() ? n.textContent.trim() : undefined,
-			placeholder: n.getAttribute('placeholder') || undefined,
-			nameAttr: n.getAttribute('name') || undefined,
-			class: n.className || undefined,
-			tag: n.tagName.toLowerCase(),
-			selector: (() => {
-				if (n.id) return `#${n.id}`;
-				if (n.getAttribute('name')) return `${n.tagName.toLowerCase()}[name="${n.getAttribute('name')}"]`;
+		function isVisible(el) {
+			const cs = getComputedStyle(el);
+			const rect = el.getBoundingClientRect();
+			return cs.visibility !== 'hidden' && cs.display !== 'none' && rect.width > 0 && rect.height > 0;
+		}
+		const nodes = Array.from(document.querySelectorAll('button, a, input, select, textarea, [role="button"], [role="link"], [role="menuitem"], [role="tab"], [role="switch"], [tabindex]'));
+		return nodes.map(n => {
+			const tag = n.tagName.toLowerCase();
+			const id = n.id || undefined;
+			const nameAttr = n.getAttribute('name') || undefined;
+			const role = n.getAttribute('role') || (tag === 'a' ? 'link' : undefined) || undefined;
+			const text = n.textContent && n.textContent.trim() ? n.textContent.trim() : undefined;
+			const ariaLabel = n.getAttribute('aria-label') || undefined;
+			const label = labelFor(n) || ariaLabel || undefined;
+			const placeholder = n.getAttribute('placeholder') || undefined;
+			const className = n.className || undefined;
+			const href = n.getAttribute('href') || undefined;
+			const ariaExpanded = n.getAttribute('aria-expanded') || undefined;
+			const ariaControls = n.getAttribute('aria-controls') || undefined;
+			const ariaHasPopup = n.getAttribute('aria-haspopup') || undefined;
+			const title = n.getAttribute('title') || undefined;
+			const tabindex = n.getAttribute('tabindex') || undefined;
+			const disabled = n.hasAttribute('disabled');
+			const visible = isVisible(n);
+			const inDialog = !!n.closest('[role="dialog"],dialog');
+			const formOwner = n.closest('form') ? true : false;
+			const hasClickHandler = !!(n.getAttribute('onclick'));
+			const clickable = (
+				tag === 'button' || role === 'button' ||
+				tag === 'a' || role === 'link' ||
+				n.getAttribute('tabindex') !== null
+			);
+			const selector = (() => {
+				if (id) return `#${id}`;
+				if (nameAttr) return `${tag}[name="${nameAttr}"]`;
+				if (role) return `${tag}[role="${role}"]`;
 				return undefined;
-			})()
-		}));
+			})();
+			const bestSelector = (() => {
+				if (id) return `#${id}`;
+				if (nameAttr) return `${tag}[name="${nameAttr}"]`;
+				if (title) return `${tag}[title="${title}"]`;
+				if (placeholder && (tag === 'input' || tag === 'textarea')) return `${tag}[placeholder="${placeholder}"]`;
+				if (className) {
+					const cls = String(className).trim().split(/\s+/).slice(0,3).join('.');
+					if (cls) return `${tag}.${cls}`;
+				}
+				return selector;
+			})();
+			return ({
+				role,
+				name: text,
+				label,
+				text,
+				placeholder,
+				nameAttr,
+				class: className,
+				tag,
+				id,
+				href,
+				ariaExpanded,
+				ariaControls,
+				ariaHasPopup,
+				title,
+				tabindex,
+				disabled,
+				visible,
+				inDialog,
+				formOwner,
+				hasClickHandler,
+				clickable,
+				selector,
+				bestSelector
+			});
+		});
 	});
 	return elements;
 }
@@ -38,15 +98,29 @@ export async function act(page, step) {
 	console.log(`[QA] act: ${step.act}${step.to ? ' -> ' + step.to : ''}${step.text ? ' (' + step.text + ')' : ''}${step.label ? ' [' + step.label + ']' : ''}`);
 	switch (step.act) {
 		case 'navigate':
+			if (!step.to) {
+				throw new Error('navigate requires a destination URL');
+			}
 			await page.goto(step.to, { waitUntil: 'domcontentloaded' });
 			await waitForIdle(page);
 			break;
+		case 'clickIntent': {
+			const ok = await clickIntent(page, { targetText: step.text || step.name || '', scope: step.scope, hints: step.hints });
+			if (!ok) throw new Error('clickIntent could not find a suitable target');
+			await waitForIdle(page);
+			break;
+		}
 		case 'open':
 		case 'close':
 		case 'click': {
 			// Prefer exact text/name when provided, then role
 			const clickText = step.text || step.name;
 			if (clickText) {
+				// Prefer intent-based click to avoid disabled elements
+				try {
+					const ok = await clickIntent(page, { targetText: clickText, hints: step.hints });
+					if (ok) { await waitForIdle(page); break; }
+				} catch {}
 				const locator = page.getByText(clickText, { exact: true });
 				if (await locator.count()) {
 					await locator.first().click();
@@ -154,58 +228,65 @@ export async function act(page, step) {
 			throw new Error('No checkbox found to ' + step.act);
 		}
 		case 'type': {
+			// alias 'fill'
 			// Alias: prefer label, then placeholder, selector, name, class with fallbacks
 			if (step.label !== undefined) {
-				await page.getByLabel(step.label, { exact: false }).first().fill(step.value ?? '');
+				await page.getByLabel(step.label, { exact: false }).first().fill(String(step.value ?? ''));
 				break;
 			}
 			if (step.placeholder !== undefined) {
 				const byPh = page.getByPlaceholder(step.placeholder, { exact: false });
-				if (await byPh.count()) { await byPh.first().fill(step.value ?? ''); break; }
+				if (await byPh.count()) { await byPh.first().fill(String(step.value ?? '')); break; }
 				// fallback: try by label using same text (capitalization differences)
 				const byLbl = page.getByLabel(step.placeholder, { exact: false });
-				if (await byLbl.count()) { await byLbl.first().fill(step.value ?? ''); break; }
+				if (await byLbl.count()) { await byLbl.first().fill(String(step.value ?? '')); break; }
 				// fallback: role textbox by accessible name
 				const byRole = page.getByRole('textbox', { name: new RegExp(step.placeholder, 'i') });
-				if (await byRole.count()) { await byRole.first().fill(step.value ?? ''); break; }
+				if (await byRole.count()) { await byRole.first().fill(String(step.value ?? '')); break; }
 			}
 			if (step.selector !== undefined) {
-				await page.locator(step.selector).first().fill(step.value ?? '');
+				await page.locator(step.selector).first().fill(String(step.value ?? ''));
 				break;
 			}
 			if (step.name !== undefined) {
-				await page.locator(`[name="${step.name}"]`).first().fill(step.value ?? '');
+				await page.locator(`[name="${step.name}"]`).first().fill(String(step.value ?? ''));
 				break;
 			}
 			if (step.class !== undefined) {
 				const cls = (step.class || '').trim();
-				await page.locator(`.${cls.split(' ').join('.')}`).first().fill(step.value ?? '');
+				await page.locator(`.${cls.split(' ').join('.')}`).first().fill(String(step.value ?? ''));
 				break;
 			}
 			throw new Error('type requires a label, placeholder, selector, name, or class plus value');
 		}
+		case 'fill': {
+			// alias to 'type'
+			const t = { ...step, act: 'type' };
+			await act(page, t);
+			break;
+		}
 		case 'typeByLabel':
-			await page.getByLabel(step.label, { exact: false }).first().fill(step.value ?? '');
+			await page.getByLabel(step.label, { exact: false }).first().fill(String(step.value ?? ''));
 			break;
 		case 'typeByPlaceholder': {
 			const byPh = page.getByPlaceholder(step.placeholder, { exact: false });
-			if (await byPh.count()) { await byPh.first().fill(step.value ?? ''); break; }
+			if (await byPh.count()) { await byPh.first().fill(String(step.value ?? '')); break; }
 			const byLbl = page.getByLabel(step.placeholder, { exact: false });
-			if (await byLbl.count()) { await byLbl.first().fill(step.value ?? ''); break; }
+			if (await byLbl.count()) { await byLbl.first().fill(String(step.value ?? '')); break; }
 			const byRole = page.getByRole('textbox', { name: new RegExp(step.placeholder, 'i') });
-			if (await byRole.count()) { await byRole.first().fill(step.value ?? ''); break; }
+			if (await byRole.count()) { await byRole.first().fill(String(step.value ?? '')); break; }
 			throw new Error('typeByPlaceholder could not find a matching field');
 		}
 		case 'typeBySelector':
-			await page.locator(step.selector).first().fill(step.value ?? '');
+			await page.locator(step.selector).first().fill(String(step.value ?? ''));
 			break;
 		case 'typeByName':
-			await page.locator(`[name="${step.name}"]`).first().fill(step.value ?? '');
+			await page.locator(`[name="${step.name}"]`).first().fill(String(step.value ?? ''));
 			break;
 		case 'typeByClass': {
 			const cls = (step.class || '').trim();
 			if (!cls) throw new Error('typeByClass requires class');
-			await page.locator(`.${cls.split(' ').join('.')}`).first().fill(step.value ?? '');
+			await page.locator(`.${cls.split(' ').join('.')}`).first().fill(String(step.value ?? ''));
 			break;
 		}
 		case 'clickByRole': {
@@ -259,8 +340,63 @@ export async function act(page, step) {
 			break;
 		}
 		case 'selectByLabel':
-			await page.getByLabel(step.label, { exact: true }).selectOption(step.value);
+			await page.getByLabel(step.label, { exact: false }).selectOption(step.value);
 			break;
+		case 'select':
+		case 'selectOption': {
+			// Select option in dropdown by selector, label, or text
+			const targetValue = step.value || step.text || step.option || '';
+			if (step.selector) {
+				const select = page.locator(step.selector);
+				// Try exact match first, then case-insensitive
+				try {
+					await select.selectOption(targetValue);
+				} catch {
+					// Get all options and find case-insensitive match
+					const options = await select.locator('option').allTextContents();
+					const match = options.find(opt => opt.toLowerCase().includes(targetValue.toLowerCase()));
+					if (match) {
+						await select.selectOption({ label: match });
+					} else {
+						await select.selectOption({ index: 1 }); // Fallback to second option
+					}
+				}
+			} else if (step.label) {
+				const select = page.getByLabel(step.label, { exact: false });
+				try {
+					await select.selectOption(targetValue);
+				} catch {
+					await select.selectOption({ index: 1 });
+				}
+			} else if (step.placeholder) {
+				// Try to find select by nearby text or aria-label
+				const select = page.locator('select').filter({ hasText: new RegExp(step.placeholder, 'i') }).or(
+					page.locator('select').filter({ has: page.locator(`text=${step.placeholder}`) })
+				);
+				if (await select.count()) {
+					try {
+						await select.first().selectOption(targetValue);
+					} catch {
+						await select.first().selectOption({ index: 1 });
+					}
+				} else {
+					// Fallback: find any select and try to select
+					try {
+						await page.locator('select').first().selectOption(targetValue);
+					} catch {
+						await page.locator('select').first().selectOption({ index: 1 });
+					}
+				}
+			} else {
+				// Fallback: select in first available select element
+				try {
+					await page.locator('select').first().selectOption(targetValue);
+				} catch {
+					await page.locator('select').first().selectOption({ index: 1 });
+				}
+			}
+			break;
+		}
 		case 'waitForIdle':
 			await waitForIdle(page, step.ms);
 			break;

@@ -1,6 +1,6 @@
 {
-  "baseUrl": "http://localhost:5175",
-  "entryUrls": ["/", "/login", "/products", "/checkout"],
+  "baseUrl": "http://localhost:5174",
+  "entryUrls": ["/", "/admin"],
   "timeBudgetMinutes": 5,
   "report": { "embedImages": true },
   "planner": {

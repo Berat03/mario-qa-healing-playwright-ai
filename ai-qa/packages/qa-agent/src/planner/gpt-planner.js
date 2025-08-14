@@ -48,7 +48,7 @@ export class GPTPlanner {
 		while (turn <= maxSteps) {
 			const toolsDef = [
 				{ type: 'function', function: { name: 'probeDom', description: 'Probe the DOM for interactive elements', parameters: { type: 'object', properties: {}, additionalProperties: false } } },
-				{ type: 'function', function: { name: 'act', description: 'Perform an action', parameters: { type: 'object', properties: { act: { type: 'string' }, to: { type: 'string' }, role: { type: 'string' }, name: { type: 'string' }, text: { type: 'string' }, label: { type: 'string' }, value: {}, ms: { type: 'number' }, selector: { type: 'string' }, placeholder: { type: 'string' }, class: { type: 'string' }, n: { type: 'number' } }, required: ['act'] } } },
+				{ type: 'function', function: { name: 'act', description: 'Perform an action', parameters: { type: 'object', properties: { act: { type: 'string' }, to: { type: 'string' }, role: { type: 'string' }, name: { type: 'string' }, text: { type: 'string' }, label: { type: 'string' }, value: {}, ms: { type: 'number' }, selector: { type: 'string' }, placeholder: { type: 'string' }, class: { type: 'string' }, n: { type: 'number' }, option: { type: 'string' }, scope: { type: 'string' } }, required: ['act'] } } },
 				{ type: 'function', function: { name: 'screenshot', description: 'Take a screenshot for context', parameters: { type: 'object', properties: {}, additionalProperties: false } } }
 			];
 
@@ -82,20 +82,22 @@ export class GPTPlanner {
 						else if (args.class && (args.value !== undefined)) args.act = 'typeByClass';
 						else if (args.selector && !args.value) args.act = 'clickSelector';
 						else if (typeof args.n === 'number') args.act = 'clickNth';
-						else if (args.text) args.act = 'clickByText';
+						else if (args.text) args.act = 'clickIntent';
 						else if (args.to) args.act = 'navigate';
 						else if (args.name || args.role) args.act = 'clickByRole';
 						else if (args.check === true) args.act = 'check';
 						else if (args.uncheck === true) args.act = 'uncheck';
+						else if (args.option || (args.selector && args.text)) args.act = 'select';
 						else args.act = 'screenshot';
-					} else {
-						// Remap ambiguous 'act' to a concrete action
+					} else { // Remap ambiguous 'act' to a concrete action
 						const raw = String(args.act).toLowerCase();
 						if (raw === 'act') {
 							if (args.to) args.act = 'navigate';
 							else if (args.selector) args.act = 'clickSelector';
-							else if (args.text || args.name) args.act = 'clickByText';
+							else if (args.text || args.name) args.act = 'clickIntent';
 							else args.act = 'screenshot';
+						} else if (raw === 'fill') {
+							args.act = 'type';
 						}
 					}
 

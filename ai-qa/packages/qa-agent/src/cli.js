@@ -45,11 +45,13 @@ async function main() {
 	await ensureArtifactsDir(runOutDir);
 
 	const goals = [
-		// Focus goals based on recent demo-app changes
-		{ id: 'profile-save', description: 'User can fill name without label and save', successSignals: ['Profile saved'] },
-		{ id: 'modal-close', description: 'User can open and close a modal with icon-only close', successSignals: ['Modal closed'] },
-		{ id: 'bare-login', description: 'User can submit unlabeled bare login form', successSignals: ['Bare login ok'] },
-		{ id: 'weird-form', description: 'User can fill inputs by name/class and confirm', successSignals: ['Saved'] }
+		{ id: 'admin-open', description: 'Open admin panel users tab and see table', successSignals: ['Admin Dashboard', 'Actions'] },
+		{ id: 'admin-search', description: 'Search for John in admin users', successSignals: ['John Doe'] },
+		{ id: 'admin-sort-combobox', description: 'Open sort combobox and choose email', successSignals: ['Sort by: email'] },
+		{ id: 'admin-pagination', description: 'Use pagination next/previous', successSignals: ['Page 1 of', 'Page 2 of'] },
+		{ id: 'admin-create', description: 'Create a new user via modal', successSignals: ['User created'] },
+		{ id: 'admin-edit', description: 'Edit a user via modal', successSignals: ['User updated'] },
+		{ id: 'admin-row-menu', description: 'Use row kebab menu and deactivate a user', successSignals: ['User deactivated'] }
 	];
 
 	const { browser, context, page, close } = await launchExecutor({ outDir: runOutDir });
