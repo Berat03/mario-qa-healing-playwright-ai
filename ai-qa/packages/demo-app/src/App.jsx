@@ -25,6 +25,10 @@ function Nav() {
       <Link to="/login">Login</Link>
       <Link to="/products">Products</Link>
       <Link to="/checkout">Checkout</Link>
+      <Link to="/profile">Profile</Link>
+      <Link to="/modal">Modal</Link>
+      <Link to="/bare">Bare</Link>
+      <Link to="/weird">Weird</Link>
     </nav>
   )
 }
@@ -152,6 +156,99 @@ function Success() {
   )
 }
 
+// Edge case pages
+function Profile() {
+  const [name, setName] = useState('')
+  const [msg, setMsg] = useState('')
+  function save() {
+    setMsg('Profile saved')
+  }
+  return (
+    <main style={{ padding: 16 }}>
+      <h1>Profile</h1>
+      {msg ? <div role="alert" style={{ color: 'green' }}>{msg}</div> : null}
+      <div style={{ marginBottom: 8 }}>
+        {/* Unlabeled input: only placeholder */}
+        <input placeholder="Your name" value={name} onChange={e => setName(e.target.value)} />
+      </div>
+      {/* Icon-only save button without label */}
+      <button onClick={save}>💾</button>
+    </main>
+  )
+}
+
+function ModalDemo() {
+  const [open, setOpen] = useState(false)
+  const [closedMsg, setClosedMsg] = useState('')
+  return (
+    <main style={{ padding: 16 }}>
+      <h1>Modal</h1>
+      {closedMsg ? <div role="status">{closedMsg}</div> : null}
+      <button onClick={() => setOpen(true)}>Open modal</button>
+      {open ? (
+        <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)' }}>
+          <div style={{ background: '#fff', padding: 16, margin: '10% auto', maxWidth: 360 }}>
+            <h2>Confirm action</h2>
+            <p>Are you sure?</p>
+            {/* Close button with only an icon */}
+            <button onClick={() => { setOpen(false); setClosedMsg('Modal closed') }}>×</button>
+          </div>
+        </div>
+      ) : null}
+    </main>
+  )
+}
+
+function BareLogin() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [msg, setMsg] = useState('')
+  function submit(e) {
+    e.preventDefault()
+    if (email.length >= 3 && password.length >= 3) setMsg('Bare login ok')
+    else setMsg('Error')
+  }
+  return (
+    <main style={{ padding: 16 }}>
+      <h1>Bare Login</h1>
+      {msg ? <div role="alert">{msg}</div> : null}
+      <form onSubmit={submit}>
+        {/* Inputs with only placeholders, no label/aria-label */}
+        <div style={{ marginBottom: 8 }}>
+          <input placeholder="email" value={email} onChange={e => setEmail(e.target.value)} />
+        </div>
+        <div style={{ marginBottom: 8 }}>
+          <input placeholder="password" type="password" value={password} onChange={e => setPassword(e.target.value)} />
+        </div>
+        {/* Submit with only icon text */}
+        <button type="submit">→</button>
+      </form>
+    </main>
+  )
+}
+
+function WeirdForm() {
+  const [qty, setQty] = useState('')
+  const [note, setNote] = useState('')
+  const [saved, setSaved] = useState(false)
+  return (
+    <main style={{ padding: 16 }}>
+      <h1>Weird Form</h1>
+      {saved ? <div role="alert">Saved</div> : null}
+      {/* Input with only name attribute */}
+      <div style={{ marginBottom: 8 }}>
+        <input name="qty" value={qty} onChange={e => setQty(e.target.value)} />
+      </div>
+      {/* Input with only class, no placeholder/name/label */}
+      <div style={{ marginBottom: 8 }}>
+        <input className="note-field" value={note} onChange={e => setNote(e.target.value)} />
+      </div>
+      {/* Clickable span with minimal visible text */}
+      <span onClick={() => setSaved(true)} style={{ cursor: 'pointer', padding: '6px 10px', border: '1px solid #ddd', borderRadius: 4 }}>OK</span>
+    </main>
+  )
+}
+
 export default function App() {
   const [user, setUser] = useState(null)
 
@@ -165,6 +262,10 @@ export default function App() {
         <Route path="/products" element={<Products />} />
         <Route path="/checkout" element={<Checkout authed={!!user} />} />
         <Route path="/checkout/success" element={<Success />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/modal" element={<ModalDemo />} />
+        <Route path="/bare" element={<BareLogin />} />
+        <Route path="/weird" element={<WeirdForm />} />
       </Routes>
     </div>
   )
