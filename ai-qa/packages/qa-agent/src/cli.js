@@ -45,8 +45,11 @@ async function main() {
 	await ensureArtifactsDir(runOutDir);
 
 	const goals = [
-		{ id: 'login-success', description: 'User can login and reach Dashboard', successSignals: ['Dashboard'] },
-		{ id: 'checkout-success', description: 'User can checkout and reach Order confirmed', successSignals: ['Order confirmed'] }
+		// Focus goals based on recent demo-app changes
+		{ id: 'profile-save', description: 'User can fill name without label and save', successSignals: ['Profile saved'] },
+		{ id: 'modal-close', description: 'User can open and close a modal with icon-only close', successSignals: ['Modal closed'] },
+		{ id: 'bare-login', description: 'User can submit unlabeled bare login form', successSignals: ['Bare login ok'] },
+		{ id: 'weird-form', description: 'User can fill inputs by name/class and confirm', successSignals: ['Saved'] }
 	];
 
 	const { browser, context, page, close } = await launchExecutor({ outDir: runOutDir });

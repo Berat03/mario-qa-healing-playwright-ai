@@ -14,16 +14,19 @@ export async function probeDom(page) {
 			if (el.closest('label')) return el.closest('label').textContent.trim();
 			return null;
 		}
-		const nodes = Array.from(document.querySelectorAll('button, input, select, textarea, a'));
+		const nodes = Array.from(document.querySelectorAll('button, input, select, textarea, a, [role="button"], [tabindex]'));
 		return nodes.map(n => ({
 			role: n.getAttribute('role') || (n.tagName.toLowerCase() === 'a' ? 'link' : undefined) || undefined,
 			name: n.textContent && n.textContent.trim() ? n.textContent.trim() : undefined,
 			label: labelFor(n),
 			text: n.textContent && n.textContent.trim() ? n.textContent.trim() : undefined,
+			placeholder: n.getAttribute('placeholder') || undefined,
+			nameAttr: n.getAttribute('name') || undefined,
+			class: n.className || undefined,
 			tag: n.tagName.toLowerCase(),
 			selector: (() => {
 				if (n.id) return `#${n.id}`;
-				if (n.name) return `${n.tagName.toLowerCase()}[name="${n.name}"]`;
+				if (n.getAttribute('name')) return `${n.tagName.toLowerCase()}[name="${n.getAttribute('name')}"]`;
 				return undefined;
 			})()
 		}));
@@ -38,6 +41,8 @@ export async function act(page, step) {
 			await page.goto(step.to, { waitUntil: 'domcontentloaded' });
 			await waitForIdle(page);
 			break;
+		case 'open':
+		case 'close':
 		case 'click': {
 			// Prefer exact text/name when provided, then role
 			const clickText = step.text || step.name;
@@ -56,8 +61,26 @@ export async function act(page, step) {
 			const role = step.role || 'button';
 			try {
 				const byRole = page.getByRole(role, step.name ? { name: step.name } : undefined);
-				await byRole.first().click();
-				await waitForIdle(page);
+				if (await byRole.count()) {
+					await byRole.first().click();
+					await waitForIdle(page);
+					break;
+				}
+				// Fallback: primary-ish clickable, then any button-like element
+				const primary = page.locator('button, [role="button"], a, [tabindex]')
+					.filter({ hasText: /confirm|continue|ok|submit|next|pay|sign in|open modal|×|close/i });
+				if (await primary.count()) {
+					await primary.first().click();
+					await waitForIdle(page);
+					break;
+				}
+				const any = page.locator('button, [role="button"], a, [tabindex]');
+				if (await any.count()) {
+					await any.first().click();
+					await waitForIdle(page);
+					break;
+				}
+				throw new Error('No clickable element found');
 			} catch (e) {
 				if (step.name) {
 					try {
@@ -76,13 +99,114 @@ export async function act(page, step) {
 			}
 			break;
 		}
-		case 'type': {
-			// Alias: map to typeByLabel when label/value are provided
-			if (step.label !== undefined) {
-				await page.getByLabel(step.label, { exact: true }).fill(step.value ?? '');
+		case 'clickSelector': {
+			const locator = page.locator(step.selector);
+			await locator.first().click();
+			await waitForIdle(page);
+			break;
+		}
+		case 'clickNth': {
+			const selector = step.selector || 'button, [role="button"], a, [tabindex]';
+			const n = typeof step.n === 'number' ? step.n : 0;
+			await page.locator(selector).nth(n).click();
+			await waitForIdle(page);
+			break;
+		}
+		case 'check':
+		case 'uncheck':
+		case 'toggleCheckbox': {
+			const desired = step.act === 'uncheck' ? false : step.act === 'check' ? true : undefined;
+			const targetName = step.label || step.text || step.name;
+			// 1) Prefer by label
+			if (targetName) {
+				const byLabel = page.getByLabel(targetName, { exact: false });
+				if (await byLabel.count()) {
+					if (desired === undefined) {
+						await byLabel.first().click();
+					} else {
+						await byLabel.first().setChecked(desired);
+					}
+					await waitForIdle(page);
+					break;
+				}
+				const byRole = page.getByRole('checkbox', { name: new RegExp(targetName, 'i') });
+				if (await byRole.count()) {
+					if (desired === undefined) {
+						await byRole.first().click();
+					} else {
+						await byRole.first().setChecked(desired);
+					}
+					await waitForIdle(page);
+					break;
+				}
+			}
+			// 2) Fallback to first checkbox
+			const anyCb = page.locator('input[type="checkbox"]');
+			if (await anyCb.count()) {
+				if (desired === undefined) {
+					await anyCb.first().click();
+				} else {
+					await anyCb.first().setChecked(desired);
+				}
+				await waitForIdle(page);
 				break;
 			}
-			throw new Error('type requires a label and value');
+			throw new Error('No checkbox found to ' + step.act);
+		}
+		case 'type': {
+			// Alias: prefer label, then placeholder, selector, name, class with fallbacks
+			if (step.label !== undefined) {
+				await page.getByLabel(step.label, { exact: false }).first().fill(step.value ?? '');
+				break;
+			}
+			if (step.placeholder !== undefined) {
+				const byPh = page.getByPlaceholder(step.placeholder, { exact: false });
+				if (await byPh.count()) { await byPh.first().fill(step.value ?? ''); break; }
+				// fallback: try by label using same text (capitalization differences)
+				const byLbl = page.getByLabel(step.placeholder, { exact: false });
+				if (await byLbl.count()) { await byLbl.first().fill(step.value ?? ''); break; }
+				// fallback: role textbox by accessible name
+				const byRole = page.getByRole('textbox', { name: new RegExp(step.placeholder, 'i') });
+				if (await byRole.count()) { await byRole.first().fill(step.value ?? ''); break; }
+			}
+			if (step.selector !== undefined) {
+				await page.locator(step.selector).first().fill(step.value ?? '');
+				break;
+			}
+			if (step.name !== undefined) {
+				await page.locator(`[name="${step.name}"]`).first().fill(step.value ?? '');
+				break;
+			}
+			if (step.class !== undefined) {
+				const cls = (step.class || '').trim();
+				await page.locator(`.${cls.split(' ').join('.')}`).first().fill(step.value ?? '');
+				break;
+			}
+			throw new Error('type requires a label, placeholder, selector, name, or class plus value');
+		}
+		case 'typeByLabel':
+			await page.getByLabel(step.label, { exact: false }).first().fill(step.value ?? '');
+			break;
+		case 'typeByPlaceholder': {
+			const byPh = page.getByPlaceholder(step.placeholder, { exact: false });
+			if (await byPh.count()) { await byPh.first().fill(step.value ?? ''); break; }
+			const byLbl = page.getByLabel(step.placeholder, { exact: false });
+			if (await byLbl.count()) { await byLbl.first().fill(step.value ?? ''); break; }
+			const byRole = page.getByRole('textbox', { name: new RegExp(step.placeholder, 'i') });
+			if (await byRole.count()) { await byRole.first().fill(step.value ?? ''); break; }
+			throw new Error('typeByPlaceholder could not find a matching field');
+		}
+		case 'typeBySelector':
+			await page.locator(step.selector).first().fill(step.value ?? '');
+			break;
+		case 'typeByName':
+			await page.locator(`[name="${step.name}"]`).first().fill(step.value ?? '');
+			break;
+		case 'typeByClass': {
+			const cls = (step.class || '').trim();
+			if (!cls) throw new Error('typeByClass requires class');
+			await page.locator(`.${cls.split(' ').join('.')}`).first().fill(step.value ?? '');
+			break;
 		}
 		case 'clickByRole': {
 			const role = step.role || 'button';
@@ -108,6 +232,22 @@ export async function act(page, step) {
 			break;
 		}
 		case 'clickByText': {
+			if (!step.text || typeof step.text !== 'string' || !step.text.trim()) {
+				// Fallback: click first visible primary-ish button, else first button
+				const primary = page.locator('button, [role="button"]').filter({ hasText: /confirm|continue|ok|submit|next|pay|sign in/i });
+				if (await primary.count()) {
+					await primary.first().click();
+					await waitForIdle(page);
+					break;
+				}
+				const anyBtn = page.locator('button, [role="button"]');
+				if (await anyBtn.count()) {
+					await anyBtn.first().click();
+					await waitForIdle(page);
+					break;
+				}
+				throw new Error('clickByText requires text when no clickable buttons are present');
+			}
 			const locator = page.getByText(step.text, { exact: true });
 			if (await locator.count()) {
 				await locator.first().click();
@@ -118,9 +258,6 @@ export async function act(page, step) {
 			}
 			break;
 		}
-		case 'typeByLabel':
-			await page.getByLabel(step.label, { exact: true }).fill(step.value ?? '');
-			break;
 		case 'selectByLabel':
 			await page.getByLabel(step.label, { exact: true }).selectOption(step.value);
 			break;
