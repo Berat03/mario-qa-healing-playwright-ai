@@ -1,0 +1,13 @@
+{
+  "baseUrl": "http://localhost:5175",
+  "entryUrls": ["/", "/login", "/products", "/checkout"],
+  "timeBudgetMinutes": 5,
+  "report": { "embedImages": true },
+  "planner": {
+    "useLLM": true,
+    "provider": "openai",
+    "model": "gpt-4o-mini",
+    "temperature": 0.1,
+    "maxSteps": 40
+  }
+} 

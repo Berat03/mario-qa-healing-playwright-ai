@@ -1,0 +1,21 @@
+{
+  "name": "@ai-qa/qa-agent",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "qa-agent": "src/cli.js"
+  },
+  "scripts": {
+    "build": "node scripts/nop.js",
+    "run": "node src/cli.js run --config qa.config.json --out artifacts/run-$(node -e \"console.log(Date.now())\")",
+    "baseline": "node src/cli.js baseline --config qa.config.json",
+    "dev": "node src/cli.js run --config qa.config.json --out artifacts/dev-run"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.1",
+    "fs-extra": "^11.2.0",
+    "openai": "^4.55.3",
+    "playwright": "^1.46.0"
+  }
+}

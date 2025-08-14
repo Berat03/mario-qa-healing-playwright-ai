@@ -1,0 +1,14 @@
+{
+  "name": "ai-qa-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "echo Use filtered scripts in packages",
+    "build": "echo Use filtered scripts in packages"
+  }
+} 

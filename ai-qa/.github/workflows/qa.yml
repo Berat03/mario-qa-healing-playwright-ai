@@ -1,0 +1,60 @@
+name: AI QA
+
+on:
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+          run_install: false
+
+      - name: Install dependencies (workspace)
+        run: pnpm -w install
+        working-directory: ./ai-qa
+
+      - name: Install Playwright browsers (Chromium)
+        run: pnpm --filter @ai-qa/qa-agent exec playwright install --with-deps chromium
+        working-directory: ./ai-qa
+
+      - name: Start demo app
+        run: pnpm --filter @ai-qa/demo-app dev &
+        working-directory: ./ai-qa
+
+      - name: Wait for app on port 5173
+        run: |
+          for i in {1..60}; do
+            if curl -sSf http://localhost:5173 > /dev/null; then
+              echo "App is up"; exit 0;
+            fi
+            echo "Waiting for app..."; sleep 2;
+          done
+          echo "App did not start in time"; exit 1
+        working-directory: ./ai-qa
+
+      - name: Run QA agent
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: pnpm --filter @ai-qa/qa-agent dev
+        working-directory: ./ai-qa
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-artifacts
+          path: ./ai-qa/packages/qa-agent/artifacts/
+          if-no-files-found: warn 

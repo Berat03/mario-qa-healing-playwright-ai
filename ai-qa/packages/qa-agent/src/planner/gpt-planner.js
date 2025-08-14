@@ -1,0 +1,95 @@
+import OpenAI from 'openai';
+import { probeDom, act, screenshot } from './tools.js';
+
+const SYSTEM_PROMPT = `You are an autonomous QA planner for a web app.
+Reach the goal’s success signals using minimal reliable steps.
+Prefer selectors by role/name, by label, or exact text. Avoid brittle CSS.
+After each action, probe the DOM and decide the next step.
+If an element is missing, try semantically similar text. Stop when success signals are met.
+Keep steps <= maxSteps. Only return tool calls.`;
+
+export class GPTPlanner {
+	constructor(config) {
+		this.config = config;
+		this.client = new OpenAI();
+	}
+
+	async run(goal, tools) {
+		const { page, outDir } = tools;
+		const artifacts = [];
+		const steps = [];
+		let status = 'ok';
+		const maxSteps = this.config.planner?.maxSteps || 40;
+
+		await act(page, { act: 'navigate', to: `${this.config.baseUrl}/login` });
+		artifacts.push(await screenshot(page, outDir, this._tag(0, 'navigate')));
+
+		// Provide initial DOM context without requiring a tool_call
+		try {
+			const initialDom = await probeDom(page);
+			messages.push({ role: 'user', content: JSON.stringify({ domPreview: initialDom.slice(0, 40) }) });
+		} catch {}
+
+		let turn = 1;
+		let messages = [
+			{ role: 'system', content: SYSTEM_PROMPT },
+			{ role: 'user', content: JSON.stringify({ goal, maxSteps }) }
+		];
+
+		while (turn <= maxSteps) {
+			const toolsDef = [
+				{ type: 'function', function: { name: 'probeDom', description: 'Probe the DOM for interactive elements', parameters: { type: 'object', properties: {}, additionalProperties: false } } },
+				{ type: 'function', function: { name: 'act', description: 'Perform an action', parameters: { type: 'object', properties: { act: { type: 'string' }, to: { type: 'string' }, role: { type: 'string' }, name: { type: 'string' }, text: { type: 'string' }, label: { type: 'string' }, value: {}, ms: { type: 'number' }, selector: { type: 'string' } }, required: ['act'] } } },
+				{ type: 'function', function: { name: 'screenshot', description: 'Take a screenshot for context', parameters: { type: 'object', properties: {}, additionalProperties: false } } }
+			];
+
+			const res = await this.client.chat.completions.create({
+				model: this.config.planner?.model || 'gpt-4o-mini',
+				temperature: this.config.planner?.temperature ?? 0.1,
+				messages,
+				tools: toolsDef,
+				tool_choice: 'auto'
+			});
+
+			const msg = res.choices[0].message;
+			if (!msg.tool_calls || msg.tool_calls.length === 0) break;
+
+			// Append assistant tool_calls message before tool outputs (OpenAI requirement)
+			messages.push(msg);
+
+			for (const tc of msg.tool_calls) {
+				if (tc.function.name === 'probeDom') {
+					const dom = await probeDom(page);
+					messages.push({ role: 'tool', tool_call_id: tc.id, content: JSON.stringify(dom) });
+					steps.push('probeDom');
+				} else if (tc.function.name === 'act') {
+					const args = JSON.parse(tc.function.arguments || '{}');
+					// Infer missing 'act' from provided fields to make tool calls robust
+					if (!args.act) {
+						if (args.label && (args.value !== undefined)) args.act = 'typeByLabel';
+						else if (args.text) args.act = 'clickByText';
+						else if (args.to) args.act = 'navigate';
+						else if (args.name || args.role) args.act = 'clickByRole';
+						else args.act = 'screenshot';
+					}
+					await act(page, args);
+					artifacts.push(await screenshot(page, outDir, this._tag(turn, args.act)));
+					messages.push({ role: 'tool', tool_call_id: tc.id, content: 'ok' });
+					steps.push(args.act);
+				} else if (tc.function.name === 'screenshot') {
+					const f = await screenshot(page, outDir, this._tag(turn, 'shot'));
+					messages.push({ role: 'tool', tool_call_id: tc.id, content: f });
+					steps.push('screenshot');
+				}
+			}
+			turn++;
+		}
+
+		return { steps, artifacts, status };
+	}
+
+	_tag(idx, name) {
+		const n = String(idx).padStart(2, '0');
+		return `${n}-${name}`;
+	}
+} 
