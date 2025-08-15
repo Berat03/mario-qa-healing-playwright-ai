@@ -8,10 +8,30 @@
   },
   "planner": {
     "useLLM": true,
-    "provider": "openai",
-    "model": "gpt-4o",
+    "provider": "openrouter",
     "temperature": 0.1,
     "maxSteps": 40
   },
-  "goals": []
+  "goals": [
+    {
+      "id": "test-login-flow",
+      "description": "Test the complete login flow: navigate to login page, fill credentials, submit, verify dashboard access",
+      "successSignals": ["dashboard page loaded", "user email displayed"]
+    },
+    {
+      "id": "test-admin-panel",
+      "description": "Navigate to admin panel and test user management features: view users table, test filters, check pagination",
+      "successSignals": ["admin dashboard visible", "users table displayed", "filters working"]
+    },
+    {
+      "id": "test-checkout-process",
+      "description": "Test checkout flow: add items, fill payment form, submit order, verify success",
+      "successSignals": ["checkout form visible", "order confirmation shown"]
+    },
+    {
+      "id": "test-search-functionality",
+      "description": "Test search features: enter search terms, verify results, test filters, check pagination",
+      "successSignals": ["search results displayed", "filters working", "pagination functional"]
+    }
+  ]
 } 

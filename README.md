@@ -4,7 +4,7 @@ An intelligent QA agent that uses GPT to autonomously test web applications thro
 
 ## 🚀 How It Works
 
-The AI QA Agent uses **GPT-4o-mini** to understand your testing goals and automatically navigate, interact, and validate web applications. It combines:
+The AI QA Agent uses **OpenRouter** with **GPT-4o-mini** to understand your testing goals and automatically navigate, interact, and validate web applications. It combines:
 
 - **GPT Planning**: Natural language understanding of test scenarios
 - **Code-Aware Intelligence**: Leverages git diffs and code structure for smarter decisions
@@ -77,6 +77,62 @@ Multiple strategies for element interaction:
 4. **Semantic fallbacks**: Form submit, primary buttons
 5. **Scope-aware**: Dialog vs page-level targeting
 
+## 🆕 Enhanced Features (v0.2)
+
+### **🚀 Unified Interactive Menu with Path Selection**
+Access all advanced features through a single command with intelligent project detection:
+
+```bash
+pnpm --filter @ai-qa/qa-agent menu
+```
+
+**Menu Options:**
+- 📁 **Project Path Selection** - Automatically detect and select project paths
+- 🎯 **LLM-Powered Test Generation** - Analyze commit diff and generate tests using AI (auto-save to config)
+- ✏️ **Custom Goal Creation** - Create test goals interactively with guided prompts (auto-save to config)
+- 🚀 **Run Tests** - Execute tests in default mode
+- 📊 **Project Overview** - Comprehensive project status and information
+- 🔄 **Change Project Path** - Switch between different projects seamlessly
+
+### **🎯 LLM-Powered Test Generation**
+Automatically analyzes your current commit and generates intelligent test goals using AI:
+
+```bash
+# The menu automatically:
+# 1. Analyzes your current commit diff
+# 2. Examines project file structure
+# 3. Sends context to LLM for analysis
+# 4. Generates relevant test goals
+# 
+# For example, if you modified a login component:
+# - Test component rendering and initial state
+# - Test user interactions and event handling
+# - Test state changes and side effects
+# - Test error handling and edge cases
+# - Test accessibility features
+# - Test responsive behavior
+```
+
+**How It Works:**
+- **One-Click Analysis** - Just select "Generate Test Goals" and it does everything automatically
+- **Commit Diff Analysis** - Analyzes the difference between current and previous commit
+- **AI-Powered Generation** - LLM receives file structure + commit diff + package context
+- **Smart Context** - Includes project overview, dependencies, and framework detection
+- **Auto-Save to Config** - Option to automatically save generated goals to qa.config.json
+- **Immediate Results** - Generates testable goals ready to run
+
+### **🧠 Enhanced AI Context with Deep Analysis**
+The AI now receives comprehensive codebase information for smarter testing decisions:
+
+- **Project Structure**: Detailed file tree with depth analysis and file sizes
+- **Recent Changes**: Full Git diff content, commit history, and change analysis
+- **Framework Detection**: React, Vue, Angular, and build tool identification
+- **Dependencies**: Complete package.json analysis with insights and categorization
+- **Smart Prioritization**: Focus testing on recently changed components with complexity scoring
+- **File Type Analysis**: Understanding of component, styling, API, and test files
+- **Complexity Metrics**: Lines of code, function counts, and import analysis
+- **Script Analysis**: Categorized scripts (dev, build, test, quality, deployment)
+
 ## 🎯 GPT Planner in Action
 
 The GPT planner receives your goal and uses enhanced tools:
@@ -112,18 +168,21 @@ pnpm --filter @ai-qa/demo-app dev
 # App runs at http://localhost:5175
 ```
 
-### 2. **Configure GPT planner**
+### 2. **Configure OpenRouter**
 ```bash
 # Copy environment template
 cp env.example .env
 
-# Add your OpenAI API key
-echo "OPENAI_API_KEY=sk-your-key-here" >> .env
+# Add your OpenRouter API key
+echo "OPENROUTER_API_KEY=sk-or-your-key-here" >> .env
 ```
 
 ### 3. **Run AI QA agent**
 ```bash
-# Test edge-case scenarios
+# 🚀 NEW: Interactive menu with all features
+pnpm --filter @ai-qa/qa-agent menu
+
+# Or run tests directly (existing behavior)
 pnpm --filter @ai-qa/qa-agent dev
 
 # Or test specific goal
@@ -163,6 +222,14 @@ The demo app includes real-world testing challenges:
 
 ## 🔧 Configuration
 
+### **OpenRouter Integration**
+The AI QA Agent now uses **OpenRouter** as the LLM provider, giving you access to multiple AI models through a single API:
+
+- **OpenAI Models**: `openai/gpt-4o`, `openai/gpt-4o-mini`, `openai/gpt-4-turbo`
+- **Anthropic Models**: `anthropic/claude-3.5-sonnet`, `anthropic/claude-3-haiku`
+- **Google Models**: `google/gemini-pro`, `google/gemini-flash`
+- **Meta Models**: `meta-llama/llama-3.1-70b-instruct`
+
 ### `qa.config.json`
 ```json
 {
@@ -172,8 +239,8 @@ The demo app includes real-world testing challenges:
   "report": { "embedImages": true },
   "planner": {
     "useLLM": true,
-    "provider": "openai",
-    "model": "gpt-4o-mini",
+    "provider": "openrouter",
+    "model": "openai/gpt-4o-mini",
     "temperature": 0.1,
     "maxSteps": 40
   }
@@ -182,12 +249,13 @@ The demo app includes real-world testing challenges:
 
 ### Environment Variables
 ```bash
-# Required for GPT planner
-OPENAI_API_KEY=sk-your-key-here
+# Required for OpenRouter
+OPENROUTER_API_KEY=sk-or-your-key-here
 
 # Optional overrides
-OPENAI_MODEL=gpt-4o
-OPENAI_TEMPERATURE=0.1
+OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+OPENROUTER_MODEL=openai/gpt-4o
+OPENROUTER_TEMPERATURE=0.1
 ```
 
 ## 🎬 Example: Edge-Case Flow Execution
@@ -267,12 +335,16 @@ pnpm install
 
 # 2. Setup environment
 cp env.example .env
-# Edit .env with your OpenAI API key
+# Edit .env with your OpenRouter API key
 
 # 3. Start demo app
 pnpm --filter @ai-qa/demo-app dev
 
 # 4. Run AI QA agent
+# 🚀 NEW: Try the interactive menu first
+pnpm --filter @ai-qa/qa-agent menu
+
+# Or run tests directly
 pnpm --filter @ai-qa/qa-agent dev
 
 # 5. View report
@@ -281,6 +353,7 @@ open packages/qa-agent/artifacts/dev-run/report.html
 
 ## 🔮 Roadmap
 
+- [x] **🚀 Enhanced Features (v0.2)**: Unified menu, codebase analysis, diff-based test generation
 - [ ] **Visual Regression Testing**: Compare screenshots against baselines
 - [ ] **Accessibility Testing**: Automated a11y checks and reporting
 - [ ] **Performance Monitoring**: Page load times and metrics
@@ -288,8 +361,8 @@ open packages/qa-agent/artifacts/dev-run/report.html
 - [ ] **Multi-browser Support**: Chrome, Firefox, Safari testing
 - [ ] **CI/CD Integration**: GitHub Actions, GitLab CI, Jenkins
 - [ ] **Custom Oracles**: Domain-specific validation rules
-- [ ] **Test Generation**: Auto-generate test cases from user stories
-- [ ] **Advanced Code Analysis**: Deeper integration with codebase structure
+- [x] **Test Generation**: Auto-generate test cases from recent code changes ✅
+- [x] **Advanced Code Analysis**: Deeper integration with codebase structure ✅
 - [ ] **Multi-step Validation**: Complex workflow testing with state tracking
 
 ## 🤝 Contributing

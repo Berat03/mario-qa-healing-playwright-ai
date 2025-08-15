@@ -1,0 +1,1247 @@
+{
+  "metadata": {
+    "generatedAt": "2025-08-15T19:15:34.717Z",
+    "projectRoot": "C:\\Users\\compu\\Desktop\\Ribbonify-fe",
+    "totalGoals": 4,
+    "source": "llm-diff-analysis",
+    "analysisMethod": "LLM with codebase context",
+    "gitInfo": {
+      "changedFiles": 7,
+      "lastCommit": {
+        "hash": "546309e",
+        "author": "Rohit yadav",
+        "date": "2025-07-29",
+        "subject": "fixes"
+      },
+      "branch": "fixes-6",
+      "commitRange": "5038c74e..546309e0",
+      "diffContent": "Included",
+      "timeRange": "Diff between current and previous commit"
+    },
+    "codebaseContext": {
+      "structureDepth": 3,
+      "overview": "Included",
+      "packageInfo": "Included",
+      "framework": "Unknown"
+    }
+  },
+  "goals": [
+    {
+      "id": "test-src-components-common-cityautocomplete-tsx",
+      "description": "Test component functionality in src/components/common/CityAutocomplete.tsx",
+      "successSignals": [
+        "test component rendering and initial state",
+        "test user interactions and event handling",
+        "test state changes and side effects",
+        "test error handling and edge cases",
+        "test accessibility features",
+        "test responsive behavior"
+      ],
+      "file": "src/components/common/CityAutocomplete.tsx",
+      "type": "component",
+      "framework": "React",
+      "complexity": "high",
+      "context": {
+        "lines": 114,
+        "functions": 13,
+        "imports": 8,
+        "hasState": false,
+        "hasEffects": false,
+        "hasAsync": true,
+        "hasErrorHandling": true
+      },
+      "generatedAt": "2025-08-15T19:15:34.713Z",
+      "source": "llm-diff-analysis"
+    },
+    {
+      "id": "test-src-components-common-genericautocomplete-tsx",
+      "description": "Test component functionality in src/components/common/GenericAutocomplete.tsx",
+      "successSignals": [
+        "test component rendering and initial state",
+        "test user interactions and event handling",
+        "test state changes and side effects",
+        "test error handling and edge cases",
+        "test accessibility features",
+        "test responsive behavior"
+      ],
+      "file": "src/components/common/GenericAutocomplete.tsx",
+      "type": "component",
+      "framework": "React",
+      "complexity": "high",
+      "context": {
+        "lines": 398,
+        "functions": 66,
+        "imports": 5,
+        "hasState": true,
+        "hasEffects": true,
+        "hasAsync": true,
+        "hasErrorHandling": true
+      },
+      "generatedAt": "2025-08-15T19:15:34.715Z",
+      "source": "llm-diff-analysis"
+    },
+    {
+      "id": "test-src-pages-createjobpage-tsx",
+      "description": "Test component functionality in src/pages/CreateJobPage.tsx",
+      "successSignals": [
+        "test component rendering and initial state",
+        "test user interactions and event handling",
+        "test state changes and side effects",
+        "test error handling and edge cases",
+        "test accessibility features",
+        "test responsive behavior"
+      ],
+      "file": "src/pages/CreateJobPage.tsx",
+      "type": "component",
+      "framework": "React",
+      "complexity": "high",
+      "context": {
+        "lines": 2043,
+        "functions": 487,
+        "imports": 44,
+        "hasState": true,
+        "hasEffects": true,
+        "hasAsync": true,
+        "hasErrorHandling": true
+      },
+      "generatedAt": "2025-08-15T19:15:34.716Z",
+      "source": "llm-diff-analysis"
+    },
+    {
+      "id": "test-src-pages-profilepage-tsx",
+      "description": "Test component functionality in src/pages/ProfilePage.tsx",
+      "successSignals": [
+        "test component rendering and initial state",
+        "test user interactions and event handling",
+        "test state changes and side effects",
+        "test error handling and edge cases",
+        "test accessibility features",
+        "test responsive behavior"
+      ],
+      "file": "src/pages/ProfilePage.tsx",
+      "type": "component",
+      "framework": "React",
+      "complexity": "high",
+      "context": {
+        "lines": 3621,
+        "functions": 649,
+        "imports": 38,
+        "hasState": true,
+        "hasEffects": true,
+        "hasAsync": true,
+        "hasErrorHandling": true
+      },
+      "generatedAt": "2025-08-15T19:15:34.716Z",
+      "source": "llm-diff-analysis"
+    }
+  ],
+  "analysisContext": {
+    "recentChanges": {
+      "summary": "Found 7 changed files between 5038c74e (previous) and 546309e0 (current)",
+      "changedFiles": [
+        "src/components/common/CityAutocomplete.tsx",
+        "src/components/common/GenericAutocomplete.tsx",
+        "src/pages/CreateJobPage.tsx",
+        "src/pages/JobDetailsPage.tsx",
+        "src/pages/JobSearchPage.tsx",
+        "src/pages/PostedJobsPage.tsx",
+        "src/pages/ProfilePage.tsx"
+      ],
+      "commits": [
+        {
+          "hash": "546309e",
+          "author": "Rohit yadav",
+          "date": "2025-07-29",
+          "subject": "fixes"
+        }
+      ]
+    },
+    "codebaseStructure": {
+      "name": "Ribbonify-fe",
+      "type": "directory",
+      "children": [
+        {
+          "name": "components.json",
+          "type": "file",
+          "extension": ".json",
+          "size": 432
+        },
+        {
+          "name": "eslint.config.js",
+          "type": "file",
+          "extension": ".js",
+          "size": 818
+        },
+        {
+          "name": "index.html",
+          "type": "file",
+          "extension": ".html",
+          "size": 1475
+        },
+        {
+          "name": "logo.png",
+          "type": "file",
+          "extension": ".png",
+          "size": 31753
+        },
+        {
+          "name": "package-lock.json",
+          "type": "file",
+          "extension": ".json",
+          "size": 314184
+        },
+        {
+          "name": "package.json",
+          "type": "file",
+          "extension": ".json",
+          "size": 3117
+        },
+        {
+          "name": "postcss.config.js",
+          "type": "file",
+          "extension": ".js",
+          "size": 86
+        },
+        {
+          "name": "public",
+          "type": "directory",
+          "children": [
+            {
+              "name": "job-seeker-avatar.png",
+              "type": "file",
+              "extension": ".png",
+              "size": 2
+            },
+            {
+              "name": "placeholder.svg",
+              "type": "file",
+              "extension": ".svg",
+              "size": 3253
+            },
+            {
+              "name": "recruiter-avatar.png",
+              "type": "file",
+              "extension": ".png",
+              "size": 2
+            },
+            {
+              "name": "referrer-avatar.png",
+              "type": "file",
+              "extension": ".png",
+              "size": 2
+            },
+            {
+              "name": "robots.txt",
+              "type": "file",
+              "extension": ".txt",
+              "size": 174
+            }
+          ]
+        },
+        {
+          "name": "src",
+          "type": "directory",
+          "children": [
+            {
+              "name": "App.css",
+              "type": "file",
+              "extension": ".css",
+              "size": 2184
+            },
+            {
+              "name": "App.tsx",
+              "type": "file",
+              "extension": ".tsx",
+              "size": 9977
+            },
+            {
+              "name": "components",
+              "type": "directory",
+              "children": [
+                {
+                  "name": "auth",
+                  "type": "directory",
+                  "children": [
+                    {
+                      "name": "ProtectedRoute.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1847
+                    }
+                  ]
+                },
+                {
+                  "name": "common",
+                  "type": "directory",
+                  "children": [
+                    {
+                      "name": "CityAutocomplete.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 4457
+                    },
+                    {
+                      "name": "CompanyAutocomplete.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 3203
+                    },
+                    {
+                      "name": "CountryAutocomplete.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 3688
+                    },
+                    {
+                      "name": "DegreeAutocomplete.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 3031
+                    },
+                    {
+                      "name": "FieldOfStudyAutocomplete.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 2027
+                    },
+                    {
+                      "name": "GenericAutocomplete.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 15381
+                    },
+                    {
+                      "name": "InstitutionAutocomplete.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 2974
+                    },
+                    {
+                      "name": "LoadingState.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 811
+                    },
+                    {
+                      "name": "PageHeader.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 4949
+                    },
+                    {
+                      "name": "ProfileProgress.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 6240
+                    },
+                    {
+                      "name": "QuestionAutocomplete.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1482
+                    },
+                    {
+                      "name": "SavedJobsAutocomplete.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 8425
+                    },
+                    {
+                      "name": "SkillAutocomplete.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 3357
+                    }
+                  ]
+                },
+                {
+                  "name": "jobs",
+                  "type": "directory",
+                  "children": [
+                    {
+                      "name": "FeaturedJobs.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 2700
+                    },
+                    {
+                      "name": "JobCard.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 4798
+                    },
+                    {
+                      "name": "JobSearchForm.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 2252
+                    }
+                  ]
+                },
+                {
+                  "name": "layout",
+                  "type": "directory",
+                  "children": [
+                    {
+                      "name": "Footer.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 8789
+                    },
+                    {
+                      "name": "Header.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 14046
+                    },
+                    {
+                      "name": "MainLayout.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 2345
+                    },
+                    {
+                      "name": "Navbar.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 344
+                    },
+                    {
+                      "name": "Sidebar.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 12832
+                    }
+                  ]
+                },
+                {
+                  "name": "ui",
+                  "type": "directory",
+                  "children": [
+                    {
+                      "name": "SemiCircleProgress.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1996
+                    },
+                    {
+                      "name": "accordion.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 2033
+                    },
+                    {
+                      "name": "alert-dialog.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 4559
+                    },
+                    {
+                      "name": "alert.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1643
+                    },
+                    {
+                      "name": "aspect-ratio.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 145
+                    },
+                    {
+                      "name": "avatar.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1453
+                    },
+                    {
+                      "name": "badge.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1164
+                    },
+                    {
+                      "name": "breadcrumb.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 2816
+                    },
+                    {
+                      "name": "button.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1957
+                    },
+                    {
+                      "name": "calendar.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 2684
+                    },
+                    {
+                      "name": "card.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1958
+                    },
+                    {
+                      "name": "carousel.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 6470
+                    },
+                    {
+                      "name": "chart.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 10829
+                    },
+                    {
+                      "name": "checkbox.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1084
+                    },
+                    {
+                      "name": "collapsible.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 324
+                    },
+                    {
+                      "name": "command.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 5032
+                    },
+                    {
+                      "name": "context-menu.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 7444
+                    },
+                    {
+                      "name": "dialog.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 3955
+                    },
+                    {
+                      "name": "drawer.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 3123
+                    },
+                    {
+                      "name": "dropdown-menu.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 7493
+                    },
+                    {
+                      "name": "form.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 4261
+                    },
+                    {
+                      "name": "hover-card.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1211
+                    },
+                    {
+                      "name": "input-otp.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 2223
+                    },
+                    {
+                      "name": "input.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 813
+                    },
+                    {
+                      "name": "label.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 734
+                    },
+                    {
+                      "name": "menubar.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 8208
+                    },
+                    {
+                      "name": "navigation-menu.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 5174
+                    },
+                    {
+                      "name": "pagination.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 2868
+                    },
+                    {
+                      "name": "popover.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1259
+                    },
+                    {
+                      "name": "progress.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 803
+                    },
+                    {
+                      "name": "radio-group.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1509
+                    },
+                    {
+                      "name": "resizable.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1752
+                    },
+                    {
+                      "name": "scroll-area.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1688
+                    },
+                    {
+                      "name": "select.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 5773
+                    },
+                    {
+                      "name": "separator.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 785
+                    },
+                    {
+                      "name": "sheet.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 4381
+                    },
+                    {
+                      "name": "skeleton.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 276
+                    },
+                    {
+                      "name": "slider.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1103
+                    },
+                    {
+                      "name": "sonner.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 923
+                    },
+                    {
+                      "name": "switch.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1180
+                    },
+                    {
+                      "name": "table.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 2897
+                    },
+                    {
+                      "name": "tabs.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1936
+                    },
+                    {
+                      "name": "textarea.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 796
+                    },
+                    {
+                      "name": "toast.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 4972
+                    },
+                    {
+                      "name": "toaster.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 805
+                    },
+                    {
+                      "name": "toggle-group.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1798
+                    },
+                    {
+                      "name": "toggle.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1478
+                    },
+                    {
+                      "name": "tooltip.tsx",
+                      "type": "file",
+                      "extension": ".tsx",
+                      "size": 1173
+                    },
+                    {
+                      "name": "use-toast.ts",
+                      "type": "file",
+                      "extension": ".ts",
+                      "size": 85
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "config",
+              "type": "directory",
+              "children": [
+                {
+                  "name": "api.ts",
+                  "type": "file",
+                  "extension": ".ts",
+                  "size": 903
+                }
+              ]
+            },
+            {
+              "name": "contexts",
+              "type": "directory",
+              "children": [
+                {
+                  "name": "AuthContext.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 8469
+                }
+              ]
+            },
+            {
+              "name": "hooks",
+              "type": "directory",
+              "children": [
+                {
+                  "name": "use-mobile.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 584
+                },
+                {
+                  "name": "use-toast.ts",
+                  "type": "file",
+                  "extension": ".ts",
+                  "size": 4086
+                },
+                {
+                  "name": "useApiCall.ts",
+                  "type": "file",
+                  "extension": ".ts",
+                  "size": 3267
+                }
+              ]
+            },
+            {
+              "name": "index.css",
+              "type": "file",
+              "extension": ".css",
+              "size": 6201
+            },
+            {
+              "name": "lib",
+              "type": "directory",
+              "children": [
+                {
+                  "name": "__tests__",
+                  "type": "directory",
+                  "children": [
+                    {
+                      "name": "utils.test.ts",
+                      "type": "file",
+                      "extension": ".ts",
+                      "size": 861
+                    }
+                  ]
+                },
+                {
+                  "name": "apiClient.ts",
+                  "type": "file",
+                  "extension": ".ts",
+                  "size": 46365
+                },
+                {
+                  "name": "apiHelpers.ts",
+                  "type": "file",
+                  "extension": ".ts",
+                  "size": 4917
+                },
+                {
+                  "name": "constants.ts",
+                  "type": "file",
+                  "extension": ".ts",
+                  "size": 1443
+                },
+                {
+                  "name": "cookieAuth.ts",
+                  "type": "file",
+                  "extension": ".ts",
+                  "size": 3893
+                },
+                {
+                  "name": "dashboardUtils.ts",
+                  "type": "file",
+                  "extension": ".ts",
+                  "size": 4152
+                },
+                {
+                  "name": "utils.ts",
+                  "type": "file",
+                  "extension": ".ts",
+                  "size": 172
+                }
+              ]
+            },
+            {
+              "name": "main.tsx",
+              "type": "file",
+              "extension": ".tsx",
+              "size": 664
+            },
+            {
+              "name": "pages",
+              "type": "directory",
+              "children": [
+                {
+                  "name": "AuthCallbackPage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 4193
+                },
+                {
+                  "name": "CreateJobPage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 98274
+                },
+                {
+                  "name": "HomePage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 61851
+                },
+                {
+                  "name": "JobApplicantsPage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 52361
+                },
+                {
+                  "name": "JobApplicationsPage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 29072
+                },
+                {
+                  "name": "JobDetailsPage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 96779
+                },
+                {
+                  "name": "JobSearchPage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 45889
+                },
+                {
+                  "name": "NotFound.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 3859
+                },
+                {
+                  "name": "PostedJobsPage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 42770
+                },
+                {
+                  "name": "ProfilePage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 155127
+                },
+                {
+                  "name": "PublicJobDetailsPage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 20416
+                },
+                {
+                  "name": "ReferralApplicationsPage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 25766
+                },
+                {
+                  "name": "SavedJobsPage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 23974
+                },
+                {
+                  "name": "SelectRolePage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 18763
+                },
+                {
+                  "name": "SettingsPage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 21027
+                },
+                {
+                  "name": "SignInPage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 6530
+                },
+                {
+                  "name": "UserProfilePage.tsx",
+                  "type": "file",
+                  "extension": ".tsx",
+                  "size": 49813
+                },
+                {
+                  "name": "img",
+                  "type": "directory",
+                  "children": [
+                    {
+                      "name": "jobseeker.png",
+                      "type": "file",
+                      "extension": ".png",
+                      "size": 250187
+                    },
+                    {
+                      "name": "login.png",
+                      "type": "file",
+                      "extension": ".png",
+                      "size": 269677
+                    },
+                    {
+                      "name": "logo.png",
+                      "type": "file",
+                      "extension": ".png",
+                      "size": 49711
+                    },
+                    {
+                      "name": "logo.svg",
+                      "type": "file",
+                      "extension": ".svg",
+                      "size": 1894863
+                    },
+                    {
+                      "name": "recruiter.png",
+                      "type": "file",
+                      "extension": ".png",
+                      "size": 322961
+                    },
+                    {
+                      "name": "referrer.png",
+                      "type": "file",
+                      "extension": ".png",
+                      "size": 220992
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "redux",
+              "type": "directory",
+              "children": [
+                {
+                  "name": "hooks.ts",
+                  "type": "file",
+                  "extension": ".ts",
+                  "size": 358
+                },
+                {
+                  "name": "slices",
+                  "type": "directory",
+                  "children": [
+                    {
+                      "name": "authSlice.ts",
+                      "type": "file",
+                      "extension": ".ts",
+                      "size": 21126
+                    },
+                    {
+                      "name": "dashboardSlice.ts",
+                      "type": "file",
+                      "extension": ".ts",
+                      "size": 5713
+                    },
+                    {
+                      "name": "jobsSlice.ts",
+                      "type": "file",
+                      "extension": ".ts",
+                      "size": 7646
+                    }
+                  ]
+                },
+                {
+                  "name": "store.ts",
+                  "type": "file",
+                  "extension": ".ts",
+                  "size": 570
+                }
+              ]
+            },
+            {
+              "name": "tests",
+              "type": "directory",
+              "children": [
+                {
+                  "name": "setup.ts",
+                  "type": "file",
+                  "extension": ".ts",
+                  "size": 35
+                }
+              ]
+            },
+            {
+              "name": "vite-env.d.ts",
+              "type": "file",
+              "extension": ".ts",
+              "size": 39
+            }
+          ]
+        },
+        {
+          "name": "tailwind.config.ts",
+          "type": "file",
+          "extension": ".ts",
+          "size": 3499
+        },
+        {
+          "name": "tsconfig.app.json",
+          "type": "file",
+          "extension": ".json",
+          "size": 682
+        },
+        {
+          "name": "tsconfig.json",
+          "type": "file",
+          "extension": ".json",
+          "size": 400
+        },
+        {
+          "name": "tsconfig.node.json",
+          "type": "file",
+          "extension": ".json",
+          "size": 503
+        },
+        {
+          "name": "vite.config.ts",
+          "type": "file",
+          "extension": ".ts",
+          "size": 3764
+        },
+        {
+          "name": "vitest.config.ts",
+          "type": "file",
+          "extension": ".ts",
+          "size": 377
+        }
+      ]
+    },
+    "codebaseOverview": {
+      "totalFiles": 150,
+      "totalSize": 6164769,
+      "byExtension": {
+        "": 1,
+        ".json": 6,
+        ".js": 3,
+        ".css": 3,
+        ".png": 16,
+        ".html": 2,
+        ".svg": 3,
+        ".txt": 2,
+        ".tsx": 93,
+        ".ts": 21
+      },
+      "byType": {
+        "directories": 22,
+        "files": 150
+      },
+      "fileTypes": {
+        "": 1,
+        ".json": 6,
+        ".js": 3,
+        ".css": 3,
+        ".png": 16,
+        ".html": 2,
+        ".svg": 3,
+        ".txt": 2,
+        ".tsx": 93,
+        ".ts": 21
+      },
+      "complexity": {
+        "totalFiles": 117,
+        "totalLines": 27560,
+        "complexityScore": 235.6,
+        "frameworkComplexity": {}
+      },
+      "projectRoot": "C:\\Users\\compu\\Desktop\\Ribbonify-fe"
+    },
+    "packageInfo": {
+      "name": "vite_react_shadcn_ts",
+      "version": "0.0.0",
+      "scripts": {
+        "dev": {
+          "command": "vite",
+          "type": "development",
+          "description": "Start development server"
+        },
+        "build": {
+          "command": "vite build",
+          "type": "build",
+          "description": "Build for production"
+        },
+        "build:dev": {
+          "command": "vite build --mode development",
+          "type": "development",
+          "description": "Start development server"
+        },
+        "lint": {
+          "command": "eslint .",
+          "type": "quality",
+          "description": "Check code quality"
+        },
+        "preview": {
+          "command": "vite preview",
+          "type": "utility",
+          "description": "Custom script"
+        },
+        "test": {
+          "command": "vitest",
+          "type": "testing",
+          "description": "Run test suite"
+        }
+      },
+      "dependencies": [
+        "@hookform/resolvers",
+        "@radix-ui/react-accordion",
+        "@radix-ui/react-alert-dialog",
+        "@radix-ui/react-aspect-ratio",
+        "@radix-ui/react-avatar",
+        "@radix-ui/react-checkbox",
+        "@radix-ui/react-collapsible",
+        "@radix-ui/react-context-menu",
+        "@radix-ui/react-dialog",
+        "@radix-ui/react-dropdown-menu",
+        "@radix-ui/react-hover-card",
+        "@radix-ui/react-label",
+        "@radix-ui/react-menubar",
+        "@radix-ui/react-navigation-menu",
+        "@radix-ui/react-popover",
+        "@radix-ui/react-progress",
+        "@radix-ui/react-radio-group",
+        "@radix-ui/react-scroll-area",
+        "@radix-ui/react-select",
+        "@radix-ui/react-separator",
+        "@radix-ui/react-slider",
+        "@radix-ui/react-slot",
+        "@radix-ui/react-switch",
+        "@radix-ui/react-tabs",
+        "@radix-ui/react-toast",
+        "@radix-ui/react-toggle",
+        "@radix-ui/react-toggle-group",
+        "@radix-ui/react-tooltip",
+        "@react-oauth/google",
+        "@reduxjs/toolkit",
+        "@tanstack/react-query",
+        "axios",
+        "class-variance-authority",
+        "clsx",
+        "cmdk",
+        "date-fns",
+        "embla-carousel-react",
+        "framer-motion",
+        "input-otp",
+        "lucide-react",
+        "next-themes",
+        "react",
+        "react-day-picker",
+        "react-dom",
+        "react-hook-form",
+        "react-redux",
+        "react-resizable-panels",
+        "react-router-dom",
+        "recharts",
+        "sonner",
+        "tailwind-merge",
+        "tailwindcss-animate",
+        "vaul",
+        "zod"
+      ],
+      "devDependencies": [
+        "@eslint/js",
+        "@playwright/test",
+        "@tailwindcss/typography",
+        "@testing-library/jest-dom",
+        "@testing-library/react",
+        "@types/node",
+        "@types/react",
+        "@types/react-dom",
+        "@types/redux-mock-store",
+        "@vitejs/plugin-react-swc",
+        "autoprefixer",
+        "eslint",
+        "eslint-plugin-react-hooks",
+        "eslint-plugin-react-refresh",
+        "globals",
+        "jsdom",
+        "lovable-tagger",
+        "postcss",
+        "redux-mock-store",
+        "tailwindcss",
+        "typescript",
+        "typescript-eslint",
+        "vite",
+        "vitest"
+      ],
+      "peerDependencies": [],
+      "engines": {},
+      "packageManager": "unknown",
+      "repository": null,
+      "keywords": [],
+      "license": "unknown"
+    }
+  }
+}
