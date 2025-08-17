@@ -96,6 +96,7 @@ export async function probeDom(page) {
 
 export async function act(page, step) {
 	console.log(`[QA] act: ${step.act}${step.to ? ' -> ' + step.to : ''}${step.text ? ' (' + step.text + ')' : ''}${step.label ? ' [' + step.label + ']' : ''}`);
+	console.log(`[QA] Debug: Full step object:`, JSON.stringify(step, null, 2));
 	switch (step.act) {
 		case 'navigate':
 			if (!step.to) {
@@ -230,6 +231,33 @@ export async function act(page, step) {
 		case 'type': {
 			// alias 'fill'
 			// Alias: prefer label, then placeholder, selector, name, class with fallbacks
+			
+			// Check if we have the minimum required parameters
+			const hasTarget = step.label !== undefined || step.placeholder !== undefined || 
+							 step.selector !== undefined || step.name !== undefined || step.class !== undefined;
+			const hasValue = step.value !== undefined;
+			
+			console.log(`[QA] Debug: hasTarget=${hasTarget}, hasValue=${hasValue}`);
+			console.log(`[QA] Debug: step.placeholder=${step.placeholder}, step.value=${step.value}`);
+			
+			if (!hasTarget || !hasValue) {
+				// Try to find any input field and use a default value
+				console.log(`[QA] Warning: type action missing parameters, attempting fallback`);
+				
+				// Look for any visible input field
+				const inputField = await page.locator('input[type="text"], input[type="email"], input[type="password"], textarea').first();
+				if (await inputField.count()) {
+					const placeholder = await inputField.getAttribute('placeholder');
+					const label = await inputField.getAttribute('aria-label');
+					console.log(`[QA] Found input field with placeholder: "${placeholder}", label: "${label}"`);
+					await inputField.fill('test@example.com');
+					break;
+				}
+				
+				// If no input field found, throw a more helpful error
+				throw new Error(`type action requires either: label+value, placeholder+value, selector+value, name+value, or class+value. Received: ${JSON.stringify(step)}`);
+			}
+			
 			if (step.label !== undefined) {
 				await page.getByLabel(step.label, { exact: false }).first().fill(String(step.value ?? ''));
 				break;
@@ -257,7 +285,7 @@ export async function act(page, step) {
 				await page.locator(`.${cls.split(' ').join('.')}`).first().fill(String(step.value ?? ''));
 				break;
 			}
-			throw new Error('type requires a label, placeholder, selector, name, or class plus value');
+			throw new Error(`type action requires either: label+value, placeholder+value, selector+value, name+value, or class+value. Received: ${JSON.stringify(step)}`);
 		}
 		case 'fill': {
 			// alias to 'type'
@@ -410,10 +438,21 @@ export async function act(page, step) {
 	}
 }
 
-export async function screenshot(page, outDir, tag) {
+export async function screenshot(page, outDir, tag, extraMeta = undefined) {
 	const file = path.join(outDir, `${tag}.png`);
 	await fs.mkdirp(outDir);
 	await page.screenshot({ path: file, fullPage: true });
+	try {
+		const meta = {
+			file,
+			tag,
+			timestamp: Date.now(),
+			url: page.url(),
+			title: await page.title(),
+			meta: extraMeta || null
+		};
+		await fs.writeJson(path.join(outDir, `${tag}.json`), meta, { spaces: 2 });
+	} catch {}
 	console.log(`[QA] saved screenshot: ${file}`);
 	return file;
 }

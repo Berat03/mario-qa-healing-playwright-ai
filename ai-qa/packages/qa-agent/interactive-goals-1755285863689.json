@@ -1,0 +1,9 @@
+[
+  {
+    "id": "test-signup",
+    "description": "test",
+    "successSignals": [
+      "test"
+    ]
+  }
+]
