@@ -11,6 +11,7 @@ import { launchExecutor } from './executor/playwright.js';
 import { ensureArtifactsDir } from './util/artifacts.js';
 import { writeHtmlReport } from './reporters/html-report.js';
 import { CodebaseAnalyzer } from './util/codebase-analyzer.js';
+import { runRepro } from './repro/index.js';
 
 // Load environment variables from .env file
 const __filename = fileURLToPath(import.meta.url);
@@ -26,7 +27,8 @@ function parseArgs(argv) {
 	const goalsFile = args.includes('--goalsFile') ? args[args.indexOf('--goalsFile') + 1] : null;
 	const cmd = args[0] || 'run';
 	const menu = args.includes('--menu') || args.includes('-m');
-	return { cmd, out, configPath, goalText, goalsFile, menu };
+	const traceFile = args.includes('--trace') ? args[args.indexOf('--trace') + 1] : null;
+	return { cmd, out, configPath, goalText, goalsFile, menu, traceFile };
 }
 
 async function ensureDir(dir) {
@@ -50,7 +52,7 @@ async function loadGoals({ config, goalText, goalsFile }) {
 }
 
 async function main() {
-	const { cmd, out, configPath, goalText, goalsFile, menu } = parseArgs(process.argv);
+	const { cmd, out, configPath, goalText, goalsFile, menu, traceFile } = parseArgs(process.argv);
 	const root = path.resolve(__dirname, '..');
 	const configFile = configPath ? path.resolve(process.cwd(), configPath) : path.join(root, 'qa.config.json');
 	const config = await loadConfig(configFile);
@@ -59,6 +61,21 @@ async function main() {
 	if (cmd === 'menu' || menu) {
 		await showMainMenu(config);
 		return;
+	}
+
+	// ── Stack-trace repro mode ────────────────────────────────────────────
+	if (traceFile || cmd === 'repro') {
+		const traceArg = traceFile || process.argv[process.argv.indexOf('repro') + 1];
+		if (!traceArg) {
+			console.error('[repro] Usage: pnpm repro --trace <path-to-trace-file>');
+			process.exit(1);
+		}
+		const rawTrace = await fs.readFile(path.resolve(process.cwd(), traceArg), 'utf8');
+		const reproOutDir = out
+			? path.resolve(path.join(root, out))
+			: path.join(root, 'artifacts', `repro-${Date.now()}`);
+		await runRepro({ stackTrace: rawTrace, config, outDir: reproOutDir });
+		process.exit(0);
 	}
 
 	if (cmd === 'baseline') {

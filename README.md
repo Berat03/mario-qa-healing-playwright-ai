@@ -79,6 +79,20 @@ Multiple strategies for element interaction:
 
 ## 🆕 Enhanced Features (v0.2)
 
+### **🔥 Stack Trace to Playwright Repro (Vibe Coding Ready)**
+Automatically generate and execute a Playwright reproduction script directly from a raw JavaScript stack trace. Perfect for autonomous debugging when a crash occurs in CI or production.
+
+```bash
+# Save a stack trace to crash.log, then run:
+pnpm --filter @ai-qa/qa-agent repro -- --trace packages/qa-agent/examples/trace-profile-save.txt
+```
+
+**How It Works:**
+1. **Parses the Trace**: Extracts the error message, file paths, line numbers, and React component names, filtering out third-party noise.
+2. **Contextualizes**: Uses the existing CodebaseAnalyzer to map the crash site to application routes, button texts, and placeholders.
+3. **LLM Planning**: Reasons backwards to generate a minimal sequence of browser actions that will trigger the bug.
+4. **Execution & Evidence**: Runs the steps in Playwright, attaching `page.on('pageerror')` and `page.on('console')` listeners. It halts the moment the original error is detected, saving a screenshot and generating an HTML report proving the reproduction.
+
 ### **🚀 Unified Interactive Menu with Path Selection**
 Access all advanced features through a single command with intelligent project detection:
 
@@ -361,6 +375,7 @@ open packages/qa-agent/artifacts/dev-run/report.html
 - [ ] **Multi-browser Support**: Chrome, Firefox, Safari testing
 - [ ] **CI/CD Integration**: GitHub Actions, GitLab CI, Jenkins
 - [ ] **Custom Oracles**: Domain-specific validation rules
+- [x] **Stack Trace Repro**: Autonomous Playwright repro scripts from crash logs ✅
 - [x] **Test Generation**: Auto-generate test cases from recent code changes ✅
 - [x] **Advanced Code Analysis**: Deeper integration with codebase structure ✅
 - [ ] **Multi-step Validation**: Complex workflow testing with state tracking

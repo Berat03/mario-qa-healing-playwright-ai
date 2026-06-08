@@ -1,0 +1,10 @@
+TypeError: Cannot read properties of undefined (reading 'price')
+    at Checkout (http://localhost:5174/src/App.jsx:115:24)
+    at renderWithHooks (http://localhost:5174/node_modules/react-dom/cjs/react-dom.development.js:16305:18)
+    at mountIndeterminateComponent (http://localhost:5174/node_modules/react-dom/cjs/react-dom.development.js:20074:13)
+    at beginWork (http://localhost:5174/node_modules/react-dom/cjs/react-dom.development.js:21587:16)
+The above error occurred in the <Checkout> component:
+
+    at Checkout (http://localhost:5174/src/App.jsx:115:24)
+    at Routes (http://localhost:5174/node_modules/react-router-dom/dist/index.js:488:5)
+    at App
