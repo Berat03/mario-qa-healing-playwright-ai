@@ -11,7 +11,8 @@
     "run": "node src/cli.js run --config qa.config.json --out artifacts/run-$(node -e \"console.log(Date.now())\")",
     "baseline": "node src/cli.js baseline --config qa.config.json",
     "dev": "node src/cli.js run --config qa.config.json --out artifacts/dev-run",
-    "menu": "node src/cli.js menu --config qa.config.json"
+    "menu": "node src/cli.js menu --config qa.config.json",
+    "repro": "node src/cli.js repro --config qa.config.json"
   },
   "dependencies": {
     "dotenv": "^17.2.1",
