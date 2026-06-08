@@ -33,8 +33,13 @@ import path from 'node:path';
  * }} ParsedTrace
  */
 
+// Matches all four V8 frame shapes:
+//   at FnName (file:line:col)          — standard named frame
+//   at file:line:col                   — anonymous bare frame
+//   at FnName (<anonymous>)            — native / eval frame (no line info)
+//   at new ClassName (file:line:col)   — constructor frame
 const FRAME_RE =
-	/^\s+at\s+(.+?)\s+\((.+?):(\d+):(\d+)\)\s*$|^\s+at\s+(.+?):(\d+):(\d+)\s*$/;
+	/^\s+at\s+(.+?)\s+\((.+?):(\d+):(\d+)\)\s*$|^\s+at\s+(.+?):(\d+):(\d+)\s*$|^\s+at\s+(.+?)\s+\(<anonymous>\)\s*$/;
 const REACT_COMPONENT_RE = /The above error occurred in the <(\w+)> component/;
 const ERROR_HEADER_RE = /^([A-Za-z][A-Za-z0-9]*(?:Error|Exception|Warning)):\s*(.+)$/m;
 const THIRD_PARTY_RE = /node_modules|webpack:|<anonymous>|native code/;
@@ -67,15 +72,23 @@ export function parseStackTrace(rawTrace) {
 		let functionName, file, lineNum, colNum;
 
 		if (m[1] !== undefined) {
+			// Shape: at FnName (file:line:col)
 			functionName = m[1].trim() || null;
 			file = m[2];
 			lineNum = parseInt(m[3], 10);
 			colNum = parseInt(m[4], 10);
-		} else {
+		} else if (m[5] !== undefined) {
+			// Shape: at file:line:col
 			functionName = null;
 			file = m[5];
 			lineNum = parseInt(m[6], 10);
 			colNum = parseInt(m[7], 10);
+		} else {
+			// Shape: at FnName (<anonymous>) — native/eval, no file info
+			functionName = m[8]?.trim() || null;
+			file = '<anonymous>';
+			lineNum = null;
+			colNum = null;
 		}
 
 		// Strip Vite/webpack dev-server URLs down to a relative path

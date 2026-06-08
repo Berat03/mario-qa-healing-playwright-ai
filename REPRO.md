@@ -71,23 +71,28 @@ cp env.example .env
 
 ```bash
 pnpm --filter @ai-qa/demo-app dev
-# App runs at http://localhost:5174
+# App runs at http://localhost:5174 (set in demo-app/vite.config.js)
 ```
+
+> **Port mismatch?** If your app runs on a different port, update `baseUrl` in `packages/qa-agent/qa.config.json` before running the repro command.
 
 ### 3. Run a repro from an example trace
 
-Three example traces are included in `packages/qa-agent/examples/`:
+Four example traces are included in `packages/qa-agent/examples/`, all matched against the real demo app routes:
 
 | File | Simulates |
 |---|---|
-| `trace-profile-save.txt` | `TypeError` in `<ProfilePage>` — crash on the `/profile` route |
-| `trace-modal-close.txt` | `TypeError` in `<ModalPage>` — crash when closing a modal |
-| `trace-bare-login.txt` | `ReferenceError` in `<BareLogin>` — crash on the `/bare` route |
+| `trace-profile-save.txt` | `TypeError` in `<AdminPanel>` — crash on the `/admin` route |
+| `trace-modal-close.txt` | `TypeError` in `<AdminPanel>` — crash when closing the edit modal |
+| `trace-bare-login.txt` | `ReferenceError` in `<Login>` — crash on the `/login` route |
+| `trace-checkout-crash.txt` | `TypeError` in `<Checkout>` — crash on the `/checkout` route |
 
 ```bash
 # From the ai-qa directory:
-pnpm --filter @ai-qa/qa-agent repro --trace packages/qa-agent/examples/trace-profile-save.txt
+pnpm --filter @ai-qa/qa-agent repro -- --trace packages/qa-agent/examples/trace-profile-save.txt
 ```
+
+> **Note:** The `--` separator is required by pnpm to pass flags through to the underlying script.
 
 ### 4. Use your own trace
 

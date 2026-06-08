@@ -84,7 +84,7 @@ Automatically generate and execute a Playwright reproduction script directly fro
 
 ```bash
 # Save a stack trace to crash.log, then run:
-pnpm --filter @ai-qa/qa-agent repro --trace examples/trace-profile-save.txt
+pnpm --filter @ai-qa/qa-agent repro -- --trace packages/qa-agent/examples/trace-profile-save.txt
 ```
 
 **How It Works:**

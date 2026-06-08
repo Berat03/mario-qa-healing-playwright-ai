@@ -10,7 +10,7 @@
  */
 
 import OpenAI from 'openai';
-import { appFrames } from './stack-parser.js';
+import { appFrames, readFrameSource } from './stack-parser.js';
 import { getCodebaseHints } from '../util/indexer.js';
 import { CodebaseAnalyzer } from '../util/codebase-analyzer.js';
 
@@ -80,8 +80,11 @@ export class ReproPlanner {
 		const userFrames = appFrames(parsedTrace);
 
 		// ── Gather codebase context ──────────────────────────────────────────
+		// Use the configured project root as the scan root so hints are always
+		// relative to the application source, regardless of where the CLI was invoked.
+		const projectRoot = this.config.index?.projectRoot || process.cwd();
 		const [hintsResult, changesResult] = await Promise.allSettled([
-			getCodebaseHints(process.cwd(), { projectRoot: this.config.index?.projectRoot }),
+			getCodebaseHints(projectRoot),
 			this.analyzer.getRecentChanges(7, false)
 		]);
 
@@ -95,11 +98,18 @@ export class ReproPlanner {
 				message:        parsedTrace.errorMessage,
 				reactComponent: parsedTrace.reactComponent ?? null
 			},
-			applicationFrames: userFrames.slice(0, 10).map(f => ({
-				function: f.functionName,
-				file:     f.file,
-				line:     f.line
-			})),
+			applicationFrames: userFrames.slice(0, 10).map(f => {
+				const projectRoot = this.config.index?.projectRoot || process.cwd();
+				const sourceSnippet = readFrameSource(f, projectRoot, 4);
+				return {
+					function: f.functionName,
+					file:     f.file,
+					line:     f.line,
+					// Inject the actual source lines around the crash site so the LLM
+					// can reason about what the code is doing, not just where it crashed.
+					sourceSnippet: sourceSnippet ?? undefined
+				};
+			}),
 			codebaseHints: {
 				routes:       hintData.routes       ?? [],
 				buttonTexts:  (hintData.buttonTexts  ?? []).slice(0, 30),
@@ -150,9 +160,10 @@ export class ReproPlanner {
 				? parsed.steps
 				: [];
 
-		const confidence = parsed.confidence ??
-			(userFrames.length >= 3 ? 'high' :
-			 userFrames.length >= 1 ? 'medium' : 'low');
+		// Default to 'low' if the LLM omits the field — frame count is not a reliable
+		// proxy for reproduction confidence (a deep utility crash may have many frames
+		// but still be hard to trigger from the UI).
+		const confidence = parsed.confidence ?? 'low';
 
 		const reasoning = parsed.reasoning ?? '';
 

@@ -51,18 +51,21 @@ function attachErrorCollectors(page, targetErrorMessage) {
 
 	function isMatch(msg) {
 		const n = norm(msg);
-		// Direct substring match on the first 60 chars of the target
+		// Direct substring match on the first 60 chars of the target (exact wins)
 		if (targetNorm.length > 0 && n.includes(targetNorm.slice(0, 60))) return true;
-		// Word-level Jaccard similarity > 0.4 as a fuzzy fallback
+		// Word-level Jaccard similarity as a fuzzy fallback.
+		// Threshold is 0.6 (not lower) to avoid false positives between similar-sounding
+		// errors like "cannot read properties of undefined" vs "cannot set properties of null".
 		const targetWords = new Set(targetNorm.split(' ').filter(Boolean));
 		const msgWords    = new Set(n.split(' ').filter(Boolean));
 		const intersection = [...targetWords].filter(w => msgWords.has(w)).length;
 		const union = new Set([...targetWords, ...msgWords]).size;
-		return union > 0 && intersection / union > 0.4;
+		return union > 0 && intersection / union > 0.6;
 	}
 
 	return {
-		drain()          { return { consoleErrors, uncaughtErrors }; },
+		// Returns a point-in-time snapshot so sidecar JSON is not mutated by later steps
+		drain()          { return { consoleErrors: [...consoleErrors], uncaughtErrors: [...uncaughtErrors] }; },
 		didReproduce()   { return consoleErrors.some(isMatch) || uncaughtErrors.some(isMatch); },
 		matchedMessage() { return consoleErrors.find(isMatch) || uncaughtErrors.find(isMatch) || null; }
 	};

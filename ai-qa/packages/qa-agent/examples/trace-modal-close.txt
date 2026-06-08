@@ -1,10 +1,10 @@
 TypeError: Cannot set properties of null (setting 'textContent')
-    at closeModal (http://localhost:5174/src/App.jsx:88:22)
-    at HTMLButtonElement.<anonymous> (http://localhost:5174/src/App.jsx:101:5)
+    at closeEditModal (http://localhost:5174/src/App.jsx:310:22)
+    at HTMLButtonElement.<anonymous> (http://localhost:5174/src/App.jsx:325:5)
     at callCallback (http://localhost:5174/node_modules/react-dom/cjs/react-dom.development.js:3945:14)
     at Object.invokeGuardedCallbackDev (http://localhost:5174/node_modules/react-dom/cjs/react-dom.development.js:3994:16)
-The above error occurred in the <ModalPage> component:
+The above error occurred in the <AdminPanel> component:
 
-    at ModalPage (http://localhost:5174/src/App.jsx:80:15)
+    at AdminPanel (http://localhost:5174/src/App.jsx:172:18)
     at Routes
     at App
